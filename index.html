@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f0">
+  <meta name="description" content="Om Jitendra Mahajan is a biomedical engineer and computational neuroscience researcher at A*STAR in Singapore. Explore his research, projects and CV.">
+  <title>Om Jitendra Mahajan | Biomedical engineering and computational neuroscience</title>
+  <link rel="canonical" href="https://omjitendramahajan.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Om Jitendra Mahajan | Research and projects">
+  <meta property="og:description" content="Biomedical engineering and computational neuroscience, explored through a portfolio or an interactive 3D campus.">
+  <meta property="og:url" content="https://omjitendramahajan.github.io/">
+  <meta property="og:image" content="https://omjitendramahajan.github.io/assets/choices.webp">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Person","name":"Om Jitendra Mahajan",
+     "url":"https://omjitendramahajan.github.io/","jobTitle":"Research Officer",
+     "affiliation":{"@type":"Organization","name":"A*STAR Institute of Molecular and Cell Biology"},
+     "alumniOf":{"@type":"CollegeOrUniversity","name":"Imperial College London"},
+     "sameAs":["https://www.linkedin.com/in/om-j-mahajan/","https://github.com/omjitendramahajan","https://medium.com/@ommahajan001"]}
+  </script>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/serif-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/choices.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <main id="welcome" class="page">
+    <section class="welcome-hero welcome-inner wrap" aria-label="Choose a view">
+      <hgroup class="masthead">
+        <h1 data-name>Om Jitendra Mahajan</h1>
+        <p data-discipline>Biomedical engineer and computational neuroscience researcher</p>
+      </hgroup>
+      <div class="choices">
+        <a href="#portfolio" class="choice">
+          <div class="art book" aria-hidden="true"></div>
+          <div class="choice-caption">
+            <h2>Classic portfolio</h2>
+            <p>Read about my research, education and projects.</p>
+            <span class="go"><i data-icon="arrow"></i></span>
+          </div>
+        </a>
+        <a href="#campus" class="choice">
+          <div class="art island" aria-hidden="true"></div>
+          <div class="choice-caption">
+            <h2>Interactive puzzle</h2>
+            <p>Rotate the campus and walk to each discovery.</p>
+            <span class="go"><i data-icon="arrow"></i></span>
+          </div>
+        </a>
+      </div>
+      <footer class="welcome-foot">
+        <p class="switch-note"><i data-icon="switch"></i>You can switch views at any time.</p>
+        <nav data-quick aria-label="CV and contact"></nav>
+      </footer>
+    </section>
+  </main>
+  <div id="portfolio" class="page" hidden></div>
+  <main id="play" class="page" hidden>
+    <div class="toolbar">
+      <a href="#campus" id="back-hub" aria-label="Campus" class="small-btn"><i data-icon="grid"></i><span>Campus</span></a>
+      <h1 id="place">Campus</h1>
+      <div class="spacer"></div>
+      <span id="progress" aria-live="polite"></span>
+      <a class="quick-cv" data-cv download>CV <i data-icon="download"></i></a>
+      <button id="help" class="small-btn" aria-label="How to play" title="How to play"><i data-icon="help"></i></button>
+      <a href="#portfolio" class="small-btn"><i data-icon="book"></i>Portfolio</a>
+    </div>
+    <div id="scene" tabindex="0" aria-label="Campus. Walk with WASD or the arrow keys. Drag sideways to turn and up or down to tilt. You can also select a destination.">
+      <div id="loading">Opening the campus…</div>
+      <div id="markers"></div>
+    </div>
+    <div class="game-footer">
+      <div class="hint" id="hint" role="status"></div>
+      <div class="pad" aria-label="Walking controls">
+        <button data-walk="w" aria-label="Walk up"><i data-icon="step"></i></button>
+        <button data-walk="a" aria-label="Walk left"><i data-icon="step"></i></button>
+        <button data-walk="s" aria-label="Walk down"><i data-icon="step"></i></button>
+        <button data-walk="d" aria-label="Walk right"><i data-icon="step"></i></button>
+      </div>
+      <div class="controls">
+        <button class="small-btn turn" id="ccw" aria-label="Rotate left" title="Rotate left (Q)"><i data-icon="left"></i></button>
+        <div class="directions"><span class="walk-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk</span>
+        <span class="drag-tip"><i data-icon="drag"></i> Drag to orbit</span>
+        <label class="tilt-control" for="tilt">Tilt
+          <input id="tilt" type="range" min="38" max="75" value="50" aria-label="Camera tilt" title="Tilt the camera (Page Up or Page Down)">
+        </label></div>
+        <button class="small-btn turn" id="cw" aria-label="Rotate right" title="Rotate right (E)"><i data-icon="right"></i></button>
+      </div>
+    </div>
+  </main>
+  <dialog id="reading" aria-labelledby="item-title"></dialog>
+  <dialog id="instructions" aria-labelledby="guide-title">
+    <button class="close" aria-label="Close"><i data-icon="close"></i></button>
+    <h2 id="guide-title">Finding your way</h2>
+    <p><strong>Walk</strong> with WASD or the arrow keys. You can also tap a destination label to walk there.</p>
+    <p><strong>Turn</strong> by dragging sideways, swiping on a trackpad or pressing Q and E. The world settles into a quarter turn.</p>
+    <p><strong>Tilt</strong> by dragging up for a higher view or down for a lower one. You can also scroll, use the slider or press Page Up and Page Down. Home resets the tilt.</p>
+    <p><strong>Look for gold edges.</strong> Turn until they go green and stairs connect the path. You can cross at any tilt.</p>
+    <p><strong>Explore freely.</strong> A check marks each place you’ve visited in this browser. The counter tracks the 16 stations inside the buildings. Close a story to stay at the same spot.</p>
+    <button class="btn" id="got-it">Back to exploring</button>
+  </dialog>
+  <noscript>
+    <p class="wrap">Enable JavaScript to explore the portfolio and campus, or
+      <a href="assets/Om-Jitendra-Mahajan-CV.pdf" download>download my CV</a>.</p>
+  </noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
