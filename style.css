@@ -249,3 +249,7 @@ dialog::backdrop{background:var(--shade)}
  .choice .go{grid-row:1;width:2.15rem}
  .choice p{grid-column:1/-1}
 }
+
+.topic-link{margin-top:1.5rem;width:fit-content;color:var(--pine);font-weight:600}
+.welcome-foot nav{flex-wrap:wrap;gap:clamp(.65rem,2.6vw,1.8rem)}
+@media(max-width:380px){.welcome-foot nav{font-size:.86rem}}

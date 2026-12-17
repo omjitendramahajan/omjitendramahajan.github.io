@@ -1,6 +1,7 @@
 import {profile, sections, historyItems, skills} from './content.js';
 
 const $ = selector => document.querySelector(selector);
+const homeTitle = document.title;
 const reading = $('#reading');
 const help = $('#instructions');
 const names = Object.keys(sections);
@@ -60,7 +61,8 @@ function entry(id,i) {
 }
 function listing(id,label,indices,source=id) {
   return `<section class="entry-section" id="${id}"><h2>${label}</h2>
-    <div class="list">${indices.map(i=>entry(source,i)).join('')}</div></section>`;
+    <div class="list">${indices.map(i=>entry(source,i)).join('')}</div>
+    ${names.includes(id)?`<a class="text-action topic-link" href="/${id}/">Read all ${id} details<i data-icon="arrow"></i></a>`:''}</section>`;
 }
 
 function portfolio() {
@@ -163,7 +165,7 @@ async function route() {
   $('#play').hidden=!playing;
   game?.pause();
   window.scrollTo(0,0);
-  document.title = profile.name+' | '+(playing?'Puzzle world':'Biomedical engineering and computational neuroscience');
+  document.title = playing ? 'Interactive campus | Om Mahajan' : homeTitle;
   if (regular && path!=='portfolio') $('#'+path).scrollIntoView();
   if (!playing) return;
   const id=path.split('/')[1] || 'hub';
@@ -186,7 +188,6 @@ async function route() {
 }
 
 $('[data-name]').textContent=profile.name;
-$('[data-discipline]').textContent=profile.discipline;
 $('[data-cv]').href=profile.cv;
 $('[data-quick]').innerHTML=cvLink+'<a href="#contact">Contact<i data-icon="external"></i></a>';
 portfolio();
