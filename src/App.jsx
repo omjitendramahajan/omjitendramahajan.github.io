@@ -1,3 +1,4 @@
+import { findings } from "./research";
 import { useState, useEffect, useRef } from "react";
 import {
   createTheme,
@@ -21,6 +22,7 @@ import {
   Chip,
   Divider,
   List,
+  ListItem,
   ListItemButton,
   ListItemText,
   Dialog,
@@ -131,18 +133,17 @@ function Welcome() {
         justifyContent="center"
         sx={{ minHeight: "100svh", py: { xs: 2, sm: 4 } }}
       >
-        <Stack spacing={1} alignItems="center" textAlign="center">
-          <Typography variant="h2" component="h1">
-            {profile.name}
+        <Stack component="header" spacing={2}>
+          <Typography variant="h4" component="h1">
+            I’m {profile.name}, a research officer at A*STAR in Singapore
+            helping neuroscientists understand how signals from the gut
+            influence when a meal begins.
           </Typography>
-          <Typography
-            variant="h6"
-            color="text.secondary"
-            component="p"
-            maxWidth="sm"
-          >
-            I’m Om Mahajan, a biomedical engineer studying gut–brain signalling
-            at A*STAR in Singapore.
+          <Typography color="text.secondary">
+            I track when mice start eating and how dopamine signals change
+            around mealtimes. For my biomedical engineering thesis at Imperial
+            College London, I combined MRI and microscopy to trace nerve fibres
+            where they cross.
           </Typography>
         </Stack>
         <Grid container spacing={3}>
@@ -343,7 +344,7 @@ function External({ item }) {
     </Box>
   ) : null;
 }
-function Body({ item, id, index, preview = false }) {
+function Body({ item, id, index }) {
   return (
     <Stack spacing={2}>
       <Typography color="text.secondary">
@@ -355,33 +356,25 @@ function Body({ item, id, index, preview = false }) {
         </Typography>
       )}
       <Typography>{item.summary}</Typography>
-      {preview ? (
-        <Link href="/research/tractography/">
-          Read my tractography thesis overview
-        </Link>
-      ) : (
-        <>
-          {id === "projects" && <Demo index={index} interactive />}
-          {id === "hub" && index === 0 && (
-            <Box>
-              <CV />
-              <Typography variant="h6" mt={2}>
-                Technical skills
-              </Typography>
-            </Box>
-          )}
-          {id === "hub" && index === 1 && <Contacts />}
-          <Details items={item.details} />
-          {item.tags && (
-            <Stack {...row}>
-              {item.tags.map((t) => (
-                <Chip key={t} label={t} />
-              ))}
-            </Stack>
-          )}
-          <External item={item} />
-        </>
+      {id === "projects" && <Demo index={index} interactive />}
+      {id === "hub" && index === 0 && (
+        <Box>
+          <CV />
+          <Typography variant="h6" mt={2}>
+            Technical skills
+          </Typography>
+        </Box>
       )}
+      {id === "hub" && index === 1 && <Contacts />}
+      <Details items={item.details} />
+      {item.tags && (
+        <Stack {...row}>
+          {item.tags.map((t) => (
+            <Chip key={t} label={t} />
+          ))}
+        </Stack>
+      )}
+      <External item={item} />
     </Stack>
   );
 }
@@ -528,10 +521,72 @@ function Classic({ open }) {
     </div>
   );
 }
+function Credentials({ order }) {
+  return (
+    <List disablePadding aria-label="Qualifications">
+      {order.map((index, position) => {
+        const item = sections.education.items[index];
+        return (
+          <ListItem
+            disableGutters
+            divider={position < order.length - 1}
+            key={index}
+          >
+            <Stack spacing={0.5}>
+              <Typography variant="h6" component="h2">
+                {item.role}
+              </Typography>
+              <Typography>
+                {item.title} · {item.dates.split("–").at(-1)}
+              </Typography>
+              <Typography color="text.secondary">
+                {index === 1 ? (
+                  <>
+                    First-Class Honours ·{" "}
+                    <Link href="/research/tractography/">
+                      {sections.research.items[2].thesis}
+                    </Link>
+                  </>
+                ) : (
+                  "I presented my brain imaging research as a finalist at the Singapore Science and Engineering Fair."
+                )}
+              </Typography>
+            </Stack>
+          </ListItem>
+        );
+      })}
+    </List>
+  );
+}
+function ResearchSummary({ index }) {
+  const { slug, question, result } = findings[index];
+  const thesis = slug === "tractography";
+  return (
+    <Stack component="article" spacing={1}>
+      <Typography variant="h6" component="h2">
+        {question}
+      </Typography>
+      <Typography>{result}</Typography>
+      <Link
+        sx={{ alignSelf: "flex-start" }}
+        href={
+          thesis ? "/research/tractography/" : "/research/abstracts/#" + slug
+        }
+        aria-label={
+          (thesis ? "Read thesis overview for " : "Read abstract for ") +
+          sections.research.items[index].title
+        }
+      >
+        {thesis ? "Read thesis overview" : "Read project abstract"}
+      </Link>
+    </Stack>
+  );
+}
 function Topic({ path }) {
   const [, heading, , order] = pages.find((p) => p[0] === path);
   const id = path.split("/")[0],
-    thesis = path.includes("/");
+    thesis = path === "research/tractography",
+    abstracts = path === "research/abstracts";
   return (
     <>
       <Header section={id} />
@@ -540,30 +595,38 @@ function Topic({ path }) {
           <Stack spacing={2}>
             <Breadcrumbs>
               <Link href="/#portfolio">{profile.name}</Link>
-              {thesis && <Link href="/research/">Research</Link>}
+              {(thesis || abstracts) && <Link href="/research/">Research</Link>}
             </Breadcrumbs>
             <Typography variant="h3" component="h1">
               {heading}
             </Typography>
           </Stack>
-          {order.map((index) => {
-            const item = sections[id].items[index];
-            return (
-              <Stack key={index} component="article" spacing={2}>
-                {thesis ? (
-                  <Plate />
-                ) : (
-                  <Typography variant="h4" component="h2">
-                    {item.title}
-                  </Typography>
-                )}
-                <Body
-                  {...{ item, index, id }}
-                  preview={!thesis && id === "research" && index === 2}
-                />
-              </Stack>
-            );
-          })}
+          {path === "education" ? (
+            <Credentials order={order} />
+          ) : (
+            order.map((index) => {
+              if (path === "research")
+                return <ResearchSummary key={index} index={index} />;
+              const item = sections[id].items[index];
+              return (
+                <Stack
+                  key={index}
+                  component="article"
+                  id={abstracts ? findings[index].slug : undefined}
+                  spacing={2}
+                >
+                  {thesis ? (
+                    <Plate />
+                  ) : (
+                    <Typography variant="h4" component="h2">
+                      {item.title}
+                    </Typography>
+                  )}
+                  <Body {...{ item, index, id }} />
+                </Stack>
+              );
+            })
+          )}
           <Stack {...row}>
             <Button href="/#portfolio">Classic portfolio</Button>
             <CV />

@@ -8,15 +8,21 @@ export const pages = [
   ],
   [
     "education",
-    "Education and teaching",
-    "Om Mahajan studied biomedical engineering at Imperial College London. Explore his education in Singapore and London, teaching experience and awards.",
-    [1, 0, 2, 4, 3, 5],
+    "Education",
+    "Om Mahajan’s biomedical engineering degree at Imperial College London, thesis on brain mapping and A-levels at National Junior College in Singapore.",
+    [1, 0],
   ],
   [
     "projects",
     "Projects",
     "Explore Om Mahajan’s engineering and computing projects, from a wearable communication aid and a posture monitor to CodeBud and brain imaging analysis.",
     [1, 3, 2, 0],
+  ],
+  [
+    "research/abstracts",
+    "Research abstracts",
+    "Om Mahajan’s project abstracts on feeding behaviour, visual processing, cell survival, cultivated meat and brain spectroscopy.",
+    [5, 1, 3, 0, 4],
   ],
   [
     "research/tractography",
