@@ -63,9 +63,9 @@ function framePoints(world) {
   return pts;
 }
 
-export function createGame({sections,openItem,extras}) {
-  const viewport=$('#scene'), labels=$('#markers'), hint=$('#hint');
-  const tilt=$('#tilt');
+export function createGame({sections,openItem,extras,onTilt,onMarkers,onProgress,onHint}) {
+  const viewport=$('#scene'), labels=$('#markers');
+  const tilt={min:38,max:75,defaultValue:50};
   const {renderer,scene,camera}=setup(viewport);
   const visitor=createVisitor(), visited=progress(), cache=new Map();
   const ring=new T.Mesh(new T.RingGeometry(.41,.48,48),new T.MeshBasicMaterial({color:0xfffaf0,side:T.DoubleSide}));
@@ -96,17 +96,15 @@ export function createGame({sections,openItem,extras}) {
   let elevation=Number(tilt.defaultValue);
   function setTilt(degrees) {
     elevation=T.MathUtils.clamp(degrees,Number(tilt.min),Number(tilt.max));
-    tilt.value=String(Math.round(elevation));
-    tilt.setAttribute('aria-valuetext',tilt.value+' degrees');
+    onTilt(Math.round(elevation));
     needsFrame=true;
   }
   setTilt(elevation);
-  tilt.oninput=()=>setTilt(tilt.valueAsNumber);
-  const blocked=()=>!active || !!document.querySelector('dialog[open]');
+  const blocked=()=>!active || !!document.querySelector('[role=dialog]');
   const isHub=()=>id==='hub';
   const title=i=>isHub()?(sections[categories[i]]?.location??extras[i-3].name):sections[id].items[i].name;
   const stamp=i=>id+'/'+i;
-  const say=text=>{if(hint.textContent!==text) hint.textContent=text};
+  const say=onHint;
 
   function updateLabels() {
     needsFrame=true;
@@ -116,17 +114,11 @@ export function createGame({sections,openItem,extras}) {
       total++;
       if(visited.has(place+'/'+i)) count++;
     }
-    const progress=$('#progress');
-    progress.textContent=count+' / '+total;
-    progress.setAttribute('aria-label',count+' of '+total+' stations discovered');
-    progress.title=progress.getAttribute('aria-label');
-    for(const room of world.rooms) {
+    onProgress({count,total});
+    onMarkers(world.rooms.map(room=>{
       const i=room.index;
-      const done=visited.has(stamp(i));
-      room.button.textContent=(done?'✓  ':'')+title(i);
-      room.button.classList.toggle('done',done);
-      room.button.classList.toggle('chosen',target===i || node.index===i);
-    }
+      return {room,title:title(i),done:visited.has(stamp(i)),chosen:target===i || (!step && node.index===i),choose:()=>choose(i)};
+    }));
   }
   function resize() {
     if(!active) return;
@@ -186,7 +178,6 @@ export function createGame({sections,openItem,extras}) {
   // chosen station next to its story. Closing restores the exact playing view.
   function focusStation(room) {
     focusedRoom=room;
-    $('#play').classList.toggle('reading-mode',!!room);
     world.pathsModel.visible=!room;
     for(const seam of world.seams) {
       for(const end of seam.ends) end.visible=!room;
@@ -202,7 +193,7 @@ export function createGame({sections,openItem,extras}) {
     renderer.shadowMap.needsUpdate=true;
     needsFrame=true;
   }
-  $('#reading').addEventListener('close',()=>{if(focusedRoom) focusStation(null)});
+  function resume(){if(focusedRoom) focusStation(null)}
 
   function pause() {
     if(focusedRoom) focusStation(null);
@@ -229,14 +220,6 @@ export function createGame({sections,openItem,extras}) {
     angle=turn=queuedTurn=0;
     rotation=step=target=null;
     plan=[];
-    labels.replaceChildren();
-    for(const room of world.rooms) {
-      const b=document.createElement('button');
-      b.className='label';
-      b.onclick=()=>choose(room.index);
-      labels.append(b);
-      room.button=b;
-    }
     visitor.group.position.copy(point(node.p));
     visitor.group.position.y+=.08;
     visitor.group.rotation.y=Math.PI;
@@ -296,7 +279,7 @@ export function createGame({sections,openItem,extras}) {
     visitor.group.rotation.y=Math.atan2(delta.x,delta.z);
     step={from,dest:to,to:edge.to,crossing:edge.turn,time:now,duration:reduced.matches?40:Math.max(100,delta.length()*196)};
     if(step.crossing!==undefined) say('Crossing the stairs…');
-    if(node.index!==undefined) world.rooms[node.index].button.classList.remove('chosen');
+    if(node.index!==undefined) updateLabels();
     if(key && step.crossing===undefined) say('Walk along the green paths.');
   }
 
@@ -397,7 +380,7 @@ export function createGame({sections,openItem,extras}) {
       setTilt(key==='home'?Number(tilt.defaultValue):elevation+(key==='pageup'?5:-5));
       return;
     }
-    if(e.target===tilt && key.startsWith('arrow')) return;
+    if(e.target.matches('input[type=range]') && key.startsWith('arrow')) return;
     if(key in keys) {
       e.preventDefault();
       if(!e.repeat) walk(key);
@@ -416,7 +399,7 @@ export function createGame({sections,openItem,extras}) {
   $('#cw').onclick=()=>rotate(1);
 
   viewport.onpointerdown=e=>{
-    if(blocked()||rotation||drag||e.target.closest('button')||e.button!==0) return;
+    if(blocked()||rotation||drag||e.target.closest('button,[role=button]')||e.button!==0) return;
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,pitch:elevation,moved:false};
     viewport.setPointerCapture(e.pointerId);
     viewport.classList.add('dragging');
@@ -461,5 +444,5 @@ export function createGame({sections,openItem,extras}) {
     if(now-lastWheel>240 && Math.abs(e.deltaX)>2) rotate(Math.sign(e.deltaX));
     if(Math.abs(e.deltaX)>2) lastWheel=now;
   },{passive:false});
-  return {show,pause};
+  return {show,pause,resume,setTilt};
 }

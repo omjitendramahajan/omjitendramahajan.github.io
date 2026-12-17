@@ -34,14 +34,14 @@ export function fibrePlate() {
   </svg>`;
 }
 
-const demos=[
+export const demos=[
   ['Select a symbol', ['Water','Food','Home']],
   ['Voice input', ['Listening','Paused']],
   ['Illustrative maps', ['Reward','Loss','Neutral']],
   ['Time seated', ['5 min','15 min','20 min']]
 ];
 
-function drawing(index) {
+export function drawing(index) {
   switch(index){
     case 0: return `<g transform="translate(40 25)">
       <path d="M115 32Q170-14 225 32Q170 78 115 32Z"/><circle cx="170" cy="32" r="16"/>
@@ -68,30 +68,9 @@ function drawing(index) {
   }
 }
 
-export function projectArt(index,interactive=false) {
-  const [name,options]=demos[index];
-  const svg=`<svg viewBox="0 0 420 205" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${drawing(index)}</svg>`;
-  const image=`<span class="drawing diagram-${index}" data-state="0">${svg}</span>`;
-  if(!interactive) return image;
-  return `<figure class="demo">${image}
-    <figcaption>${name}</figcaption>
-    <div role="group" aria-label="${name}">${options.map((o,i)=>`<button class="sample-switch" aria-pressed="${i===0}" type="button">${o}</button>`).join('')}</div>
-    <p role="status"></p>
-  </figure>`;
-}
-export function setupDemo(container,i) {
-  const captions=[
+export const captions=[
     ['“I’d like water.”','“I’m hungry.”','“I want to go home.”'],
     ['Simulated speech waveform. No microphone access.','The simulated voice input is paused.'],
     ['Reward','Loss','Neutral'].map(trial=>trial+' condition. The highlights are illustrative, without participant data.'),
     ['The timer has started.','Five minutes until the alert.','The 20-minute alert is active.']
   ];
-  const toggles=container.querySelectorAll('.sample-switch');
-  const select=n=>{
-    toggles.forEach((el,k)=>el.setAttribute('aria-pressed',String(n===k)));
-    container.querySelector('.drawing').dataset.state=n;
-    container.querySelector('[role=status]').textContent=captions[i][n];
-  };
-  toggles.forEach((button,n)=>button.onclick=()=>select(n));
-  select(0);
-}
